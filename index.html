@@ -1,0 +1,671 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Simulado Medicina: Incisões e Estomias</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        body { font-family: 'Inter', sans-serif; -webkit-font-smoothing: antialiased; }
+        /* Animações suaves para melhor experiência */
+        .fade-enter { opacity: 0; transform: translateY(10px); }
+        .fade-enter-active { opacity: 1; transform: translateY(0); transition: opacity 0.3s, transform 0.3s; }
+        .option-correct { background-color: #ecfdf5 !important; border-color: #10b981 !important; color: #065f46 !important; }
+        .option-wrong { background-color: #fef2f2 !important; border-color: #ef4444 !important; color: #991b1b !important; }
+        .no-hover { pointer-events: none; }
+    </style>
+</head>
+<body class="bg-gray-50 text-gray-800 flex flex-col min-h-screen">
+
+    <!-- Cabeçalho Fixo -->
+    <header class="bg-slate-900 text-white py-4 px-6 shadow-lg sticky top-0 z-20 flex justify-between items-center">
+        <div>
+            <h1 class="text-lg md:text-xl font-bold">Simulado Medicina</h1>
+            <p class="text-xs text-slate-400 uppercase tracking-widest">Incisões Cirúrgicas e Estomias</p>
+        </div>
+        <div id="live-score" class="hidden bg-slate-800 rounded-lg px-4 py-2 text-sm font-semibold">
+            Acertos: <span id="current-points" class="text-green-400">0</span>
+        </div>
+    </header>
+
+    <!-- Conteúdo Principal -->
+    <main class="flex-grow container mx-auto px-4 py-8 max-w-3xl">
+
+        <!-- TELA INICIAL -->
+        <section id="start-screen" class="flex flex-col items-center justify-center min-h-[60vh] text-center space-y-8 fade-enter-active">
+            <div class="bg-white p-8 rounded-2xl shadow-sm border border-gray-200 max-w-xl w-full">
+                <div class="w-16 h-16 bg-blue-100 text-blue-600 rounded-full flex items-center justify-center mx-auto mb-6">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="h-8 w-8" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19.428 15.428a2 2 0 00-1.022-.547l-2.387-.477a6 6 0 00-3.86.517l-.318.158a6 6 0 01-3.86.517L6.05 15.21a2 2 0 00-1.806.547M8 4h8l-1 1v5.172a2 2 0 00.586 1.414l5 5c1.26 1.26.367 3.414-1.415 3.414H4.828c-1.782 0-2.674-2.154-1.414-3.414l5-5A2 2 0 009 10.172V5L8 4z" /></svg>
+                </div>
+                <h2 class="text-3xl font-bold text-gray-900 mb-4">Simulado Nível Superior</h2>
+                <p class="text-gray-600 text-lg mb-8">
+                    24 questões avançadas com gabarito comentado detalhado sobre história da cirurgia, anatomia e técnicas.
+                </p>
+                <button onclick="app.start()" class="w-full md:w-auto bg-blue-600 hover:bg-blue-700 text-white font-bold py-4 px-10 rounded-xl transition-all transform hover:scale-105 shadow-md">
+                    Começar Agora
+                </button>
+            </div>
+        </section>
+
+        <!-- TELA DO QUIZ -->
+        <section id="quiz-screen" class="hidden space-y-6">
+            <!-- Barra de Progresso -->
+            <div class="bg-gray-200 rounded-full h-2.5 w-full overflow-hidden">
+                <div id="progress-bar" class="bg-blue-600 h-full transition-all duration-500 ease-out" style="width: 0%"></div>
+            </div>
+            <div class="flex justify-between text-xs font-semibold text-gray-500 uppercase tracking-wider">
+                <span>Progresso</span>
+                <span id="question-counter">1 / 24</span>
+            </div>
+
+            <!-- Cartão da Questão -->
+            <div id="question-card" class="bg-white rounded-2xl shadow-sm border border-gray-200 overflow-hidden fade-enter-active">
+                <div class="p-6 md:p-8">
+                    <!-- Badge do Subtema -->
+                    <span id="subtheme-tag" class="inline-block bg-blue-50 text-blue-700 text-xs px-3 py-1.5 rounded-md font-bold uppercase mb-4 tracking-wider">
+                        História
+                    </span>
+                    
+                    <!-- Enunciado -->
+                    <h2 id="question-text" class="text-xl font-medium text-gray-900 mb-8 leading-relaxed">
+                        Carregando questão...
+                    </h2>
+
+                    <!-- Alternativas -->
+                    <div id="options-container" class="space-y-3">
+                        <!-- Botões inseridos via JS -->
+                    </div>
+                </div>
+
+                <!-- Área de Feedback (Comentário) -->
+                <div id="feedback-area" class="hidden bg-slate-50 border-t border-gray-100 p-6 md:p-8 animate-fade-in-down">
+                    <div id="feedback-title" class="flex items-center font-bold text-lg mb-3">
+                        <!-- Ícone e texto de Certo/Errado -->
+                    </div>
+                    <div class="bg-white p-5 rounded-xl border border-gray-200 text-gray-700 leading-relaxed shadow-sm">
+                        <h4 class="text-xs font-bold text-gray-400 uppercase mb-2">Gabarito Comentado</h4>
+                        <p id="feedback-comment">Comentário aqui.</p>
+                    </div>
+                    <button id="next-button" onclick="app.next()" class="mt-6 w-full py-4 bg-slate-900 hover:bg-black text-white rounded-xl font-bold transition-colors flex items-center justify-center">
+                        Próxima Questão
+                        <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 ml-2" viewBox="0 0 20 20" fill="currentColor"><path fill-rule="evenodd" d="M12.293 5.293a1 1 0 011.414 0l4 4a1 1 0 010 1.414l-4 4a1 1 0 01-1.414-1.414L14.586 11H3a1 1 0 110-2h11.586l-2.293-2.293a1 1 0 010-1.414z" clip-rule="evenodd" /></svg>
+                    </button>
+                </div>
+            </div>
+        </section>
+
+        <!-- TELA DE RESULTADOS -->
+        <section id="results-screen" class="hidden space-y-8 fade-enter-active">
+            <div class="bg-white rounded-2xl shadow-sm border border-gray-200 p-8 text-center">
+                <h2 class="text-3xl font-bold text-gray-900 mb-2">Resultado Final</h2>
+                <p class="text-gray-500 mb-8">Confira seu desempenho detalhado</p>
+                
+                <div class="flex flex-col md:flex-row items-center justify-center gap-8 mb-8">
+                    <!-- Círculo de Nota -->
+                    <div class="relative w-40 h-40">
+                        <svg class="w-full h-full" viewBox="0 0 36 36">
+                            <path d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831" fill="none" stroke="#eee" stroke-width="3"/>
+                            <path id="score-circle" stroke-dasharray="0, 100" d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831" fill="none" stroke="#2563eb" stroke-width="3" class="transition-all duration-1000 ease-out"/>
+                        </svg>
+                        <div class="absolute top-1/2 left-1/2 transform -translate-x-1/2 -translate-y-1/2 text-center">
+                            <span id="final-percent" class="block text-4xl font-bold text-blue-600">0%</span>
+                            <span class="text-xs text-gray-400 font-semibold uppercase">Aproveitamento</span>
+                        </div>
+                    </div>
+                    <div class="text-left space-y-2">
+                        <div class="bg-green-50 text-green-700 px-4 py-2 rounded-lg font-medium flex items-center">
+                            <svg class="w-5 h-5 mr-2" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clip-rule="evenodd"/></svg>
+                            Acertos: <span id="final-correct" class="ml-1 font-bold">0</span>
+                        </div>
+                        <div class="bg-red-50 text-red-700 px-4 py-2 rounded-lg font-medium flex items-center">
+                            <svg class="w-5 h-5 mr-2" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zM8.707 7.293a1 1 0 00-1.414 1.414L8.586 10l-1.293 1.293a1 1 0 101.414 1.414L10 11.414l1.293 1.293a1 1 0 001.414-1.414L11.414 10l1.293-1.293a1 1 0 00-1.414-1.414L10 8.586 8.707 7.293z" clip-rule="evenodd"/></svg>
+                            Erros: <span id="final-wrong" class="ml-1 font-bold">0</span>
+                        </div>
+                    </div>
+                </div>
+
+                <button onclick="location.reload()" class="bg-slate-900 hover:bg-black text-white font-bold py-3 px-8 rounded-xl transition-colors">
+                    Refazer Simulado
+                </button>
+            </div>
+
+            <div class="text-center">
+                <h3 class="text-xl font-bold text-gray-800 mb-6">Revisão das Questões</h3>
+            </div>
+
+            <!-- Lista de Revisão -->
+            <div id="review-container" class="space-y-6 pb-12">
+                <!-- Itens de revisão inseridos via JS -->
+            </div>
+        </section>
+
+    </main>
+
+    <!-- Dados e Lógica da Aplicação -->
+    <script>
+        // =========================================
+        // BANCO DE DADOS (24 QUESTÕES COMPLETAS)
+        // =========================================
+        // Utilizando template literals (backticks) para evitar erros com aspas simples/duplas no texto.
+        const QUIZ_DATA = [
+            {
+                subtheme: "História da Cirurgia",
+                question: `1. A evolução da cirurgia de uma prática empírica para uma ciência médica estruturada dependeu de marcos fundamentais. Considerando a cronologia e o impacto destes marcos, assinale a alternativa correta:`,
+                options: [
+                    `A introdução da anestesia em 1846 por Lister precedeu a sistematização do ensino anatómico, permitindo cirurgias mais complexas antes mesmo do conhecimento detalhado da anatomia.`,
+                    `A "revolução anatómica" liderada por Vesálio no século XVI foi contemporânea ao desenvolvimento da assepsia, o que permitiu a redução drástica da mortalidade cirúrgica durante o Renascimento.`,
+                    `O desenvolvimento da cirurgia hospitalar moderna no século XIX foi impulsionado pela combinação sequencial da descoberta da anestesia em Boston e a posterior introdução de técnicas de assepsia por Pasteur e Lister.`,
+                    `As trepanações pré-históricas, embora rudimentares, já demonstravam um conhecimento avançado de assepsia, perdido durante a Idade Média e apenas redescoberto no século XIX.`
+                ],
+                correctIndex: 2,
+                comment: `O texto estrutura a cronologia: a descoberta da anestesia (1846, Boston) e a introdução da assepsia (Lister, Pasteur) no Séc. XIX são os pilares do "Nascimento da Cirurgia Moderna", permitindo o desenvolvimento da cirurgia hospitalar. A alternativa A erra ao atribuir a anestesia a Lister (que foi da assepsia) e inverter a cronologia da anatomia. B erra ao dizer que a assepsia foi contemporânea a Versálio (Séc. XVI). D erra ao dizer que a assepsia era avançada na pré-história.`
+            },
+            {
+                subtheme: "Princípios Anatómicos",
+                question: `2. A parede abdominal é uma estrutura complexa que deve ser transposta cuidadosamente durante uma laparotomia. Sobre a anatomia cirúrgica e os princípios de diérese descritos, é correto afirmar:`,
+                options: [
+                    `O peritônio é a camada imediatamente anterior às fáscias musculares, sendo a primeira barreira de resistência significativa após a incisão da pele.`,
+                    `Uma incisão ideal deve priorizar a extensão máxima para garantir visibilidade absoluta, mesmo que isso implique maior sangramento e dificuldade de fechamento.`,
+                    `O conhecimento das camadas – pele, tecido subcutâneo, fáscias, músculos e peritônio – é secundário em situações de urgência, onde a rapidez da incisão supera a necessidade de planejamento anatómico.`,
+                    `A escolha da incisão cirúrgica não é universal, dependendo diretamente da urgência do procedimento e do órgão-alvo, buscando equilibrar visibilidade, hemostasia e segurança no fechamento.`
+                ],
+                correctIndex: 3,
+                comment: `O texto afirma explicitamente que "a escolha depende do órgão a ser abordado e da urgência do procedimento" e que uma boa incisão equilibra "visibilidade, mínimo sangramento e fechamento seguro". A alternativa A está incorreta porque o peritônio é a camada mais profunda antes da cavidade, não anterior às fáscias.`
+            },
+            {
+                subtheme: "História da Cirurgia",
+                question: `3. Durante a Idade Média, a prática cirúrgica enfrentou limitações severas. Identifique o fator que NÃO é descrito como um limitador primário desse período:`,
+                options: [
+                    `A execução de procedimentos predominantemente por barbeiros-cirurgiões e não por médicos com formação académica sistematizada.`,
+                    `A ausência completa de técnicas de sedação, uma vez que o éter só foi introduzido na prática hospitalar no século XIX.`,
+                    `A forte influência religiosa que restringia certos avanços no conhecimento do corpo humano e nas práticas interventivas.`,
+                    `A inexistência de instrumental cirúrgico básico, que só foi inventado após a revolução anatómica do Renascimento.`
+                ],
+                correctIndex: 3,
+                comment: `O texto cita como limitadores na Idade Média: praticada por barbeiros-cirurgiões (A), falta de assepsia e anestesia (B), e avanços limitados pela influência religiosa (C). Não menciona a inexistência completa de instrumentos básicos como fator primário, mas sim o uso de "instrumentos rudimentares" desde a pré-história e sua "melhoria" no Renascimento.`
+            },
+            {
+                subtheme: "História da Cirurgia",
+                question: `4. A introdução da anestesia em 1846 foi um divisor de águas. O texto associa este evento especificamente a:`,
+                options: [
+                    `Uma descoberta simultânea na Europa e nos Estados Unidos, com o uso imediato do clorofórmio.`,
+                    `Boston, marcando o início do nascimento da cirurgia moderna juntamente com as técnicas de assepsia posteriores.`,
+                    `Versálio, que além da anatomia, descreveu os primeiros métodos de sedação com éter.`,
+                    `Uma redução imediata das infecções hospitalares, pois permitia cirurgias mais rápidas.`
+                ],
+                correctIndex: 1,
+                comment: `O texto associa diretamente: "Séc. XIX - O Nascimento da Cirurgia Moderna: Descoberta da anestesia (1846), Boston".`
+            },
+            {
+                subtheme: "Princípios de Incisão",
+                question: `5. Sobre os princípios gerais que regem a realização de incisões abdominais, assinale a afirmativa que melhor sintetiza o objetivo técnico:`,
+                options: [
+                    `A incisão deve ser sempre longitudinal para acompanhar a linha alba, independentemente do órgão a ser operado.`,
+                    `O planejamento da incisão visa obter um acesso que garanta boa visibilidade, minimize o sangramento intraoperatório e permita um fechamento seguro da parede abdominal.`,
+                    `As incisões transversas são sempre preferíveis às verticais por oferecerem menor risco de sangramento, independentemente da visibilidade obtida.`,
+                    `A urgência do procedimento é o único fator determinante na escolha da incisão, tornando irrelevante a localização do órgão-alvo em cirurgias de emergência.`
+                ],
+                correctIndex: 1,
+                comment: `Esta alternativa é uma paráfrase direta do texto: "Uma boa incisão oferece visibilidade, mínimo sangramento e fechamento seguro".`
+            },
+            {
+                subtheme: "Tipos de Incisão",
+                question: `6. Um paciente necessita de um transplante hepático. A equipa cirúrgica opta por uma incisão que oferece ampla exposição do abdómen superior, consistindo numa incisão subcostal bilateral com uma extensão vertical mediana superior. Esta descrição corresponde à incisão de:`,
+                options: [
+                    `Chevron.`,
+                    `Mercedes-Benz.`,
+                    `Rutherford-Morrison.`,
+                    `Kocher ampliada.`
+                ],
+                correctIndex: 1,
+                comment: `A incisão Mercedes-Benz é descrita como "Variante da Chevron, com extensão vertical mediana superior", usada em transplantes hepáticos e cirurgias biliares complexas. Chevron é apenas subcostal bilateral.`
+            },
+            {
+                subtheme: "Tipos de Incisão",
+                question: `7. A incisão paramediana é uma alternativa técnica à incisão mediana. Sua principal característica técnica e vantagem associada é:`,
+                options: [
+                    `Ser realizada exatamente sobre a linha alba, garantindo um acesso rápido e avascular à cavidade.`,
+                    `Ser oblíqua, acompanhando os nervos intercostais, o que reduz a dor pós-operatória em comparação com a mediana.`,
+                    `Ser vertical, 2-4 cm lateral à linha média, utilizada para preservar a linha alba, especialmente em reoperações.`,
+                    `Ser exclusivamente supraumbilical, indicada apenas para cirurgias gástricas, sem utilidade no abdómen inferior.`
+                ],
+                correctIndex: 2,
+                comment: `A incisão paramediana é descrita como "vertical, paralela à linha média, geralmente 2-4 cm lateral a ela". Sua indicação inclui "quando se quer preservar a linha alba".`
+            },
+            {
+                subtheme: "Indicações de Incisão",
+                question: `8. Correlacione a incisão cirúrgica com a sua indicação específica ou característica anatómica, conforme descrito na literatura fornecida:<br><br>I. Pfannenstiel<br>II. McBurney<br>III. Rutherford-Morrison<br>IV. Lanz<br><br>( ) Incisão oblíqua baixa, usada para transplantes renais.<br>( ) Transversa, cerca de 2 cm acima da sínfise púbica, com risco aumentado de hérnias.<br>( ) Oblíqua, centrada a dois terços da distância entre a espinha ilíaca ântero-superior direita e o umbigo.<br>( ) Transversa inferior direita, utilizada para apendicectomia em crianças.<br><br>A sequência correta é:`,
+                options: [
+                    `III, I, II, IV.`,
+                    `I, III, II, IV.`,
+                    `III, I, IV, II.`,
+                    `IV, I, II, III.`
+                ],
+                correctIndex: 0,
+                comment: `Pfannenstiel (I) é transversa suprapúbica, causa hérnias. McBurney (II) é oblíqua, 2/3 da distância espinha-umbigo. Rutherford-Morrison (III) é oblíqua baixa para transplante renal. Lanz (IV) é transversa para apêndice em crianças. A sequência correta das descrições é III, I, II, IV.`
+            },
+            {
+                subtheme: "Incisões Ginecológicas",
+                question: `9. Em relação às incisões ginecológicas complexas que exigem acesso mais amplo à pelve profunda do que o proporcionado por uma incisão de Pfannenstiel padrão, as alternativas citadas como opções viáveis são:`,
+                options: [
+                    `Maylard e Cherney.`,
+                    `Lanz e Battle.`,
+                    `Gibson e Kocher.`,
+                    `Rutherford-Morrison e Paramediana.`
+                ],
+                correctIndex: 0,
+                comment: `O texto lista "Outras" incisões ginecológicas complexas ou para acesso mais amplo à pelve: Maylard e Cherney (esta última semelhante a Pfannenstiel, mas com acesso mais amplo).`
+            },
+            {
+                subtheme: "Incisão Torácica",
+                question: `10. A escolha da via de acesso torácico (toracotomia) é crítica para cirurgias de pulmão, coração e esôfago. Sobre este acesso, é correto afirmar que:`,
+                options: [
+                    `A incisão posterolateral é descrita como a via de acesso mais fácil em comparação com a anterolateral.`,
+                    `É realizada exclusivamente através da secção do esterno (esternotomia) para acesso a qualquer órgão torácico.`,
+                    `A incisão é geralmente realizada entre as costelas, sendo a abordagem anterolateral citada como "mais fácil" para o acesso à cavidade.`,
+                    `Não é indicada para procedimentos de emergência devido à complexidade da abertura da caixa torácica.`
+                ],
+                correctIndex: 2,
+                comment: `A toracotomia é a abertura entre as costelas. O texto menciona especificamente: "Mais fácil -> ântero-lateral".`
+            },
+            {
+                subtheme: "Incisões Biliares",
+                question: `11. Analise as seguintes indicações e selecione a incisão abdominal mais apropriada para um procedimento focado especificamente nas vias biliares e acesso ao fígado, sem necessidade de exploração contralateral:`,
+                options: [
+                    `Incisão de Lanz.`,
+                    `Incisão de Chevron.`,
+                    `Incisão de Kocher.`,
+                    `Incisão Mediana Infraumbilical.`
+                ],
+                correctIndex: 2,
+                comment: `A incisão de Kocher (subcostal direita) é especificamente indicada para "cirurgia da vesícula biliar (colecistectomia). Acesso ao fígado e vias biliares". A Chevron seria para cirurgias mais extensas ou bilaterais.`
+            },
+            {
+                subtheme: "Estomias Intestinais",
+                question: `12. A confeção de uma estomia intestinal pode ser temporária ou definitiva, e envolver diferentes segmentos do trato digestivo. Sobre as especificidades técnicas e indicações, assinale a alternativa correta:`,
+                options: [
+                    `A ileostomia em alça é caracterizada pela exclusão completa da boca distal do trânsito intestinal, sendo sempre uma estomia terminal por definição.`,
+                    `Na colostomia em alça, há secção da parede anterior do intestino, mantendo-se a continuidade da parede posterior, o que significa que a boca distal não é totalmente excluída do trânsito.`,
+                    `A ileostomia definitiva dispensa a eversão da alça sobre si mesma, pois a fixação direta na pele é suficiente para evitar complicações como dermatite.`,
+                    `A jejunostomia é preferencialmente utilizada como via de saída (estoma de drenagem) em casos de obstrução colónica baixa.`
+                ],
+                correctIndex: 1,
+                comment: `Na colostomia em alça, a alça é exteriorizada e aberta geralmente na parede anterior, sem secção total, logo "a boca distal não é excluída do trânsito". A ileostomia definitiva requer eversão (maturação). A jejunostomia é de entrada (nutrição), não saída.`
+            },
+            {
+                subtheme: "Estomias de Alimentação",
+                question: `13. Um paciente apresenta um tumor irressecável na cabeça do pâncreas que causa obstrução total da alça duodenal. Necessita de uma via para nutrição enteral prolongada. Baseado nos princípios de escolha de vias alimentares descritos, a melhor opção é:`,
+                options: [
+                    `Gastrostomia, pois permite a administração de maiores volumes e é fisiologicamente mais adequada, apesar da obstrução duodenal.`,
+                    `Jejunostomia, pois permite a nutrição pós-pilórica, ultrapassando o ponto de obstrução duodenal e preservando o estômago.`,
+                    `Ileostomia alimentar, pois o jejuno proximal provavelmente estará comprometido pela distensão retrógrada.`,
+                    `Sonda nasogástrica, pois é uma medida definitiva que evita procedimentos cirúrgicos em pacientes oncológicos terminais.`
+                ],
+                correctIndex: 1,
+                comment: `O texto indica "Utiliza-se preferencialmente jejunostomia em vez de gastrostomia para preservar estômago ou tumor em pâncreas com obstrução da alça duodenal". Isso permite nutrir o paciente abaixo do ponto obstruído.`
+            },
+            {
+                subtheme: "Estomias Urinárias",
+                question: `14. As estomias urinárias visam desviar o fluxo de urina quando a bexiga está comprometida ou foi removida. A cirurgia de Bricker, mencionada no texto, refere-se a:`,
+                options: [
+                    `Uma nefrostomia direta, onde um cateter é inserido na pelve renal através da pele lombar.`,
+                    `Uma ureterostomia cutânea, onde os ureteres são diretamente exteriorizados na pele abdominal.`,
+                    `Uma urostomia com conduto ileal, onde um segmento de íleo é isolado para conectar os ureteres à pele.`,
+                    `Uma cistostomia suprapúbica, utilizada como drenagem temporária em casos de retenção urinária aguda.`
+                ],
+                correctIndex: 2,
+                comment: `O texto define Urostomia com bolsa ileal como "cirurgia de Bricker", que é um conduto ileal (ileal conduit) conectado aos ureteres.`
+            },
+            {
+                subtheme: "Complicações Estomias",
+                question: `15. As complicações das estomias podem ser devastadoras. Entre as citadas, a Síndrome de Fournier é uma complicação infecciosa grave que pode estar associada a estomias, caracterizada especificamente no texto por:`,
+                options: [
+                    `Necrose isquêmica maciça da alça estomizada devido a tração excessiva.`,
+                    `Prolapso incontenível da alça intestinal através do orifício da estomia.`,
+                    `Infecção necrotizante que pode envolver a região perineal/escrotal, citada no contexto de complicações de estomias complicadas.`,
+                    `Dermatite periestomal severa causada pelo contato de efluente alcalino do intestino delgado com a pele.`
+                ],
+                correctIndex: 2,
+                comment: `O texto lista "síndrome de Furnier (fezes no escroto)" no contexto de complicações graves, que é uma fasciíte necrotizante perineal, frequentemente associada a focos infecciosos colorretais ou urogenitais.`
+            },
+            {
+                subtheme: "Patologia Intestinal",
+                question: `16. O conceito de "volvo intestinal", mencionado como uma possível indicação para estomia, é descrito fisiopatologicamente como:`,
+                options: [
+                    `Uma invaginação de um segmento intestinal sobre outro, causando isquemia.`,
+                    `Uma "torção" da alça intestinal e do seu meso, levando a uma imagem radiológica de "grão de café" e risco iminente de isquemia.`,
+                    `Uma obstrução causada por corpo estranho ou fecaloma, sem comprometimento vascular inicial.`,
+                    `Uma paralisia muscular do intestino (íleo adinâmico) que requer descompressão cirúrgica imediata.`
+                ],
+                correctIndex: 1,
+                comment: `O texto define Volvo intestinal como "grão de café", "torção da alça intestinal e do meso" levando a isquemia.`
+            },
+            {
+                subtheme: "Classificação Estomias",
+                question: `17. No contexto da classificação das estomias quanto ao tipo de trânsito, a distinção fundamental entre uma estomia terminal e uma em alça reside:`,
+                options: [
+                    `Na duração: terminais são sempre definitivas e em alça são sempre temporárias.`,
+                    `No número de aberturas: a terminal apresenta apenas uma boca para o exterior, enquanto a em alça apresenta duas (uma para fecho/fluxo proximal e outra para o trânsito distal).`,
+                    `No segmento: terminais são exclusivas do cólon e em alça exclusivas do intestino delgado.`,
+                    `Na técnica de fixação: a terminal não requer maturação (eversão), enquanto a em alça exige eversão obrigatória.`
+                ],
+                correctIndex: 1,
+                comment: `A classificação por trânsito define: Estomia terminal = apenas uma boca/abertura. Estomia em alça = duas aberturas (uma para fecho/proximal, outra para trânsito/distal) emergindo no mesmo ponto.`
+            },
+            {
+                subtheme: "Princípios de Estomias",
+                question: `18. A localização ideal de um estoma de saída (excreção) deve seguir um princípio anatómico geral para preservar a função absortiva máxima possível. Segundo este princípio, a ordem de preferência para um estoma de saída, do mais desejável para o menos desejável (preservando mais trato digestivo), seria:`,
+                options: [
+                    `Jejunostomia -> Ileostomia -> Colostomia.`,
+                    `Colostomia -> Ileostomia -> Jejunostomia.`,
+                    `Gastrostomia -> Duodenostomia -> Jejunostomia.`,
+                    `Ileostomia -> Jejunostomia -> Colostomia.`
+                ],
+                correctIndex: 1,
+                comment: `O texto declara: "Deve-se fazer os estomas de saída sempre mais próximo às porções finais do intestino (ânus)". Portanto, Colostomia é preferível a Ileostomia, que é preferível a Jejunostomia (que é quase sempre de entrada) para fins de excreção, pois preserva mais área absortiva.`
+            },
+            {
+                subtheme: "Traqueostomias",
+                question: `19. A traqueostomia é um procedimento com indicações precisas visando a gestão da via aérea. Dentre os objetivos fisiológicos e clínicos citados para a realização deste procedimento, EXCETUA-SE:`,
+                options: [
+                    `A redução do espaço morto anatómico.`,
+                    `A facilitação do desmame da ventilação mecânica, sendo mais fácil retirar o paciente da traqueostomia do que da intubação orotraqueal.`,
+                    `A prevenção de estenose subglótica e lesões laríngeas decorrentes de intubação prolongada.`,
+                    `O aumento da resistência das vias aéreas para melhorar a oxigenação em pacientes com SARA (Síndrome da Angústia Respiratória Aguda).`
+                ],
+                correctIndex: 3,
+                comment: `Os objetivos da traqueostomia incluem *reduzir* o espaço morto anatómico (não aumentar a resistência), facilitar a ventilação mecânica prolongada e o desmame, e evitar lesões laríngeas.`
+            },
+            {
+                subtheme: "Complicações Traqueostomia",
+                question: `20. O Quadro 1 classifica as complicações da traqueostomia em precoces e tardias. Assinale a alternativa que contém EXCLUSIVAMENTE complicações classificadas como TARDIAS:`,
+                options: [
+                    `Pneumotórax, estenose traqueal e aspiração.`,
+                    `Hemorragia incisional, enfisema subcutâneo e deslocamento da cânula.`,
+                    `Estenose traqueal, fístula traqueoesofágica e fístula traqueoinonimada.`,
+                    `Pneumomediastino, infecção estomal e disfagia.`
+                ],
+                correctIndex: 2,
+                comment: `De acordo com o Quadro 1: Pneumotórax, hemorragia, enfisema subcutâneo, pneumomediastino, aerofagia, aspiração e deslocamento da cânula são PRECOCES. Pneumonia, estenose traqueal, fístulas (traqueoesofágica e traqueoinonimada), obstrução, disfagia e infecção estomal são TARDIAS.`
+            },
+            {
+                subtheme: "Técnica Cirúrgica",
+                question: `21. A técnica cirúrgica padrão (aberta) para a traqueostomia, conforme descrita, envolve passos críticos para garantir a segurança e o posicionamento correto da cânula. O local exato recomendado para a abertura da traqueia é:`,
+                options: [
+                    `Imediatamente abaixo da cartilagem cricoide, no primeiro anel traqueal, para evitar lesão da glândula tireoide.`,
+                    `Entre a membrana cricotireoidea (cricotiroidostomia), em situações de emergência.`,
+                    `Entre o 2º e o 4º anel traqueal, após divulsão dos planos musculares e exposição da traqueia.`,
+                    `No terço inferior da traqueia, próximo à carina, para facilitar a aspiração brônquica seletiva.`
+                ],
+                correctIndex: 2,
+                comment: `A técnica descrita especifica: "Abertura da traqueia entre o 2º e 4º anel".`
+            },
+            {
+                subtheme: "Tipos de Traqueostomia",
+                question: `22. Comparando as técnicas de traqueostomia aberta e percutânea baseando-se nas ilustrações e descrições sumárias do texto:`,
+                options: [
+                    `A técnica percutânea é realizada exclusivamente por dissecção cortante com bisturi, sem uso de dilatadores.`,
+                    `A técnica percutânea utiliza o princípio da dilatação progressiva para a introdução da cânula, diferindo da divulsão cirúrgica por planos da técnica aberta.`,
+                    `A técnica aberta é preferível em emergências devido à sua rapidez, dispensando a exposição formal da traqueia.`,
+                    `Ambas as técnicas exigem obrigatoriamente a abertura da traqueia acima do primeiro anel.`
+                ],
+                correctIndex: 1,
+                comment: `As imagens e o texto breve ("Percutânea: por dilatação") indicam que a técnica percutânea usa dilatadores (fio guia e dilatadores sequenciais nas imagens C a F) em vez da dissecção aberta por planos.`
+            },
+            {
+                subtheme: "Anatomia Cervical",
+                question: `23. Sobre a anatomia aplicada à traqueostomia, é crucial reconhecer as relações anatómicas da traqueia para evitar complicações iatrogénicas. As principais relações anterior e posterior da traqueia cervical são, respectivamente:`,
+                options: [
+                    `Esôfago e coluna vertebral.`,
+                    `Glândula tireoide e esôfago.`,
+                    `Veia jugular interna e artéria carótida.`,
+                    `Istmo da tireoide e nervo laríngeo recorrente.`
+                ],
+                correctIndex: 1,
+                comment: `O texto de anatomia da traqueia cita: "Anteriormente, relaciona-se à glândula tireoide, posteriormente, ao esôfago".`
+            },
+            {
+                subtheme: "Complicações Graves",
+                question: `24. A fístula traqueoinonimada é uma complicação potencialmente letal da traqueostomia. De acordo com a classificação temporal apresentada no material, ela é considerada uma complicação:`,
+                options: [
+                    `Imediata, ocorrendo durante a incisão da pele.`,
+                    `Precoce, ocorrendo nos primeiros dias devido à erosão direta pela ponta da cânula mal posicionada.`,
+                    `Tardia, resultante da erosão contínua da parede traqueal anterior pela cânula ou balonete contra a artéria inominada (tronco braquiocefálico).`,
+                    `Tardia, mas de gravidade leve, geralmente tratada conservadoramente.`
+                ],
+                correctIndex: 2,
+                comment: `No Quadro 1, "Fístula traqueoinonimada" está listada na coluna de complicações "Tardias". É uma complicação grave (geralmente fatal) por erosão vascular.`
+            }
+        ];
+
+        // =========================================
+        // LÓGICA DA APLICAÇÃO
+        // =========================================
+        const app = {
+            state: {
+                currentIndex: 0,
+                score: 0,
+                userAnswers: [], // { selected: number, correct: boolean }
+                isAnswering: true
+            },
+
+            elements: {
+                startScreen: document.getElementById('start-screen'),
+                quizScreen: document.getElementById('quiz-screen'),
+                resultsScreen: document.getElementById('results-screen'),
+                liveScore: document.getElementById('live-score'),
+                currentPoints: document.getElementById('current-points'),
+                progressBar: document.getElementById('progress-bar'),
+                questionCounter: document.getElementById('question-counter'),
+                subthemeTag: document.getElementById('subtheme-tag'),
+                questionText: document.getElementById('question-text'),
+                optionsContainer: document.getElementById('options-container'),
+                feedbackArea: document.getElementById('feedback-area'),
+                feedbackTitle: document.getElementById('feedback-title'),
+                feedbackComment: document.getElementById('feedback-comment'),
+                nextButton: document.getElementById('next-button'),
+                finalPercent: document.getElementById('final-percent'),
+                finalCorrect: document.getElementById('final-correct'),
+                finalWrong: document.getElementById('final-wrong'),
+                scoreCircle: document.getElementById('score-circle'),
+                reviewContainer: document.getElementById('review-container')
+            },
+
+            init() {
+                // Prevenir problemas de recarregamento
+                this.reset();
+            },
+
+            reset() {
+                this.state.currentIndex = 0;
+                this.state.score = 0;
+                this.state.userAnswers = new Array(QUIZ_DATA.length).fill(null);
+                this.state.isAnswering = true;
+            },
+
+            start() {
+                this.elements.startScreen.classList.add('hidden');
+                this.elements.startScreen.classList.remove('fade-enter-active');
+                this.elements.quizScreen.classList.remove('hidden');
+                this.elements.liveScore.classList.remove('hidden');
+                this.renderQuestion();
+            },
+
+            renderQuestion() {
+                const data = QUIZ_DATA[this.state.currentIndex];
+                this.state.isAnswering = true;
+
+                // Reset UI da Questão
+                this.elements.feedbackArea.classList.add('hidden');
+                this.elements.optionsContainer.innerHTML = '';
+                
+                // Atualizar Progresso
+                const progress = ((this.state.currentIndex) / QUIZ_DATA.length) * 100;
+                this.elements.progressBar.style.width = `${progress}%`;
+                this.elements.questionCounter.textContent = `${this.state.currentIndex + 1} / ${QUIZ_DATA.length}`;
+
+                // Renderizar Conteúdo
+                this.elements.subthemeTag.textContent = data.subtheme;
+                this.elements.questionText.innerHTML = data.question;
+
+                // Criar Alternativas
+                data.options.forEach((opt, index) => {
+                    const btn = document.createElement('button');
+                    btn.className = 'w-full text-left p-4 rounded-xl border-2 border-gray-200 hover:bg-blue-50 hover:border-blue-200 transition-all duration-200 font-medium text-gray-700 flex items-start';
+                    btn.innerHTML = `
+                        <span class="font-bold mr-3 text-gray-400 flex-shrink-0">${String.fromCharCode(65 + index)}.</span>
+                        <span>${opt}</span>
+                    `;
+                    // Usando addEventListener para maior segurança
+                    btn.addEventListener('click', () => this.selectOption(index, btn));
+                    this.elements.optionsContainer.appendChild(btn);
+                });
+
+                // Scroll para o topo da questão em dispositivos móveis
+                window.scrollTo({ top: 0, behavior: 'smooth' });
+            },
+
+            selectOption(selectedIndex, selectedBtn) {
+                if (!this.state.isAnswering) return;
+                this.state.isAnswering = false;
+
+                const currentData = QUIZ_DATA[this.state.currentIndex];
+                const isCorrect = selectedIndex === currentData.correctIndex;
+
+                // Atualizar estado
+                if (isCorrect) this.state.score++;
+                this.state.userAnswers[this.state.currentIndex] = { selected: selectedIndex, correct: isCorrect };
+                this.elements.currentPoints.textContent = this.state.score;
+
+                // Atualizar UI das opções (travar todas)
+                const allButtons = this.elements.optionsContainer.children;
+                for (let i = 0; i < allButtons.length; i++) {
+                    const btn = allButtons[i];
+                    btn.classList.add('no-hover'); // Desabilita hover
+                    
+                    if (i === currentData.correctIndex) {
+                        // Sempre mostra a correta em verde
+                        btn.classList.add('option-correct');
+                    } else if (i === selectedIndex && !isCorrect) {
+                        // Mostra a errada selecionada em vermelho
+                        btn.classList.add('option-wrong');
+                    } else {
+                        // Desbota as outras
+                        btn.classList.add('opacity-50');
+                    }
+                }
+
+                // Mostrar Feedback
+                this.showFeedback(isCorrect, currentData.comment);
+            },
+
+            showFeedback(isCorrect, comment) {
+                const titleHTML = isCorrect 
+                    ? '<svg class="w-6 h-6 text-green-500 mr-2" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clip-rule="evenodd"/></svg><span class="text-green-700">Resposta Correta!</span>'
+                    : '<svg class="w-6 h-6 text-red-500 mr-2" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zM8.707 7.293a1 1 0 00-1.414 1.414L8.586 10l-1.293 1.293a1 1 0 101.414 1.414L10 11.414l1.293 1.293a1 1 0 001.414-1.414L11.414 10l1.293-1.293a1 1 0 00-1.414-1.414L10 8.586 8.707 7.293z" clip-rule="evenodd"/></svg><span class="text-red-700">Resposta Incorreta</span>';
+                
+                this.elements.feedbackTitle.innerHTML = titleHTML;
+                this.elements.feedbackComment.innerHTML = comment;
+                this.elements.feedbackArea.classList.remove('hidden');
+
+                // Atualizar botão de próximo
+                const isLast = this.state.currentIndex === QUIZ_DATA.length - 1;
+                this.elements.nextButton.innerHTML = isLast 
+                    ? 'Ver Resultado Final <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 ml-2" viewBox="0 0 20 20" fill="currentColor"><path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clip-rule="evenodd"/></svg>'
+                    : 'Próxima Questão <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 ml-2" viewBox="0 0 20 20" fill="currentColor"><path fill-rule="evenodd" d="M12.293 5.293a1 1 0 011.414 0l4 4a1 1 0 010 1.414l-4 4a1 1 0 01-1.414-1.414L14.586 11H3a1 1 0 110-2h11.586l-2.293-2.293a1 1 0 010-1.414z" clip-rule="evenodd" /></svg>';
+
+                // Scroll suave para mostrar o feedback se ele estiver fora da tela
+                 setTimeout(() => {
+                    this.elements.feedbackArea.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+                }, 100);
+            },
+
+            next() {
+                if (this.state.currentIndex < QUIZ_DATA.length - 1) {
+                    this.state.currentIndex++;
+                    this.renderQuestion();
+                } else {
+                    this.finish();
+                }
+            },
+
+            finish() {
+                this.elements.quizScreen.classList.add('hidden');
+                this.elements.liveScore.classList.add('hidden');
+                this.elements.resultsScreen.classList.remove('hidden');
+
+                // Cálculos Finais
+                const total = QUIZ_DATA.length;
+                const finalScore = this.state.score;
+                const percent = Math.round((finalScore / total) * 100) || 0;
+                const wrong = total - finalScore;
+
+                this.elements.finalPercent.textContent = `${percent}%`;
+                this.elements.finalCorrect.textContent = finalScore;
+                this.elements.finalWrong.textContent = wrong;
+
+                // Animar círculo de progresso (stroke-dasharray: valor, 100)
+                setTimeout(() => {
+                    this.elements.scoreCircle.setAttribute('stroke-dasharray', `${percent}, 100`);
+                    // Mudar cor baseado na nota
+                    if (percent < 50) this.elements.scoreCircle.setAttribute('stroke', '#ef4444');
+                    else if (percent < 80) this.elements.scoreCircle.setAttribute('stroke', '#eab308');
+                    else this.elements.scoreCircle.setAttribute('stroke', '#22c55e');
+                }, 100);
+
+                this.generateReview();
+            },
+
+            generateReview() {
+                let reviewHTML = '';
+                QUIZ_DATA.forEach((data, idx) => {
+                    const answer = this.state.userAnswers[idx];
+                    const userSelected = answer ? answer.selected : -1;
+                    const isCorrect = answer ? answer.correct : false;
+
+                    let optionsReview = '';
+                    data.options.forEach((opt, optIdx) => {
+                        let optClass = "p-3 rounded-lg text-sm flex items-start ";
+                        let icon = '<span class="w-6 mr-2"></span>';
+
+                        if (optIdx === data.correctIndex) {
+                            optClass += "bg-green-100 text-green-900 font-semibold";
+                            icon = '<span class="w-6 mr-2 text-green-600 font-bold">✓</span>';
+                        } else if (optIdx === userSelected && !isCorrect) {
+                            optClass += "bg-red-100 text-red-900 line-through opacity-75";
+                            icon = '<span class="w-6 mr-2 text-red-600 font-bold">✗</span>';
+                        } else {
+                            optClass += "text-gray-500";
+                        }
+                        optionsReview += `<div class="${optClass}">${icon} ${String.fromCharCode(65 + optIdx)}. ${opt}</div>`;
+                    });
+
+                    reviewHTML += `
+                        <div class="bg-white p-6 rounded-xl border-l-4 ${isCorrect ? 'border-green-500' : 'border-red-500'} shadow-sm text-left">
+                            <div class="flex items-center mb-3">
+                                <span class="text-xs font-bold uppercase tracking-wider ${isCorrect ? 'text-green-700 bg-green-100' : 'text-red-700 bg-red-100'} px-2 py-1 rounded mr-3">
+                                    Questão ${idx + 1} - ${isCorrect ? 'Correta' : 'Incorreta'}
+                                </span>
+                            </div>
+                            <h4 class="font-semibold text-gray-900 mb-4 leading-snug">${data.question}</h4>
+                            <div class="space-y-1 mb-5 pl-2 border-l border-gray-100">
+                                ${optionsReview}
+                            </div>
+                            <div class="bg-gray-50 p-4 rounded-lg text-sm text-gray-700 leading-relaxed">
+                                <span class="block font-bold text-gray-500 text-xs uppercase mb-1">Comentário:</span>
+                                ${data.comment}
+                            </div>
+                        </div>
+                    `;
+                });
+                this.elements.reviewContainer.innerHTML = reviewHTML;
+            }
+        };
+
+        // Inicializar App
+        document.addEventListener('DOMContentLoaded', () => app.init());
+
+    </script>
+</body>
+</html>
